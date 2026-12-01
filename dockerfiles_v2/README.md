@@ -50,6 +50,8 @@ Grafana will be available at:
 https://localhost:3000
 ```
 
+The certificate is valid only for the names listed in `subjectAltName`. To open Grafana from another machine, replace `localhost` with the server's host name in both `-subj` and `subjectAltName`. Browsers warn about a self-signed certificate until you trust it.
+
 By default, the container expects `/etc/grafana/certs/tls.crt` and `/etc/grafana/certs/tls.key`.
 Use `GRAFANA_CERT_FILE`, `GRAFANA_CERT_KEY`, and optionally `GRAFANA_ROOT_URL` to override them:
 
@@ -62,6 +64,8 @@ docker run -p 3000:3000 -p 2003:2003 \
   -e GRAFANA_ROOT_URL=https://dashboard.example.com:3000/ \
   -d lucacanali/spark-dashboard:v02
 ```
+
+HTTPS applies to the Grafana web interface only. Spark still sends metrics to port `2003` as plain Graphite, and VictoriaMetrics on port `8428` uses plain HTTP.
 
 ## Persisting VictoriaMetrics Data Across Restarts
 By default, VictoriaMetrics does not retain data between container restarts—each time the container starts, it begins with an empty dataset. 
@@ -84,4 +88,11 @@ docker run --network=host \
 ```
 cd dockerfiles_v2
 docker build -t spark-dashboard:v02 .
+```
+
+Multi-architecture build and push (needs a buildx builder with arm64 support):
+```
+cd dockerfiles_v2
+docker buildx build --platform linux/amd64,linux/arm64 \
+  -t lucacanali/spark-dashboard:v02 --push .
 ```
