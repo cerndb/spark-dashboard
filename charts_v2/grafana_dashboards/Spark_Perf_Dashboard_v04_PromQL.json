@@ -6383,7 +6383,7 @@
           "query": "label_values(username)",
           "refId": "StandardVariableQuery"
         },
-        "refresh": 1,
+        "refresh": 2,
         "regex": "",
         "type": "query"
       },
@@ -6405,7 +6405,7 @@
           "query": "label_values({username=~\"$UserName\"}, applicationid)",
           "refId": "StandardVariableQuery"
         },
-        "refresh": 1,
+        "refresh": 2,
         "regex": "",
         "sort": 4,
         "type": "query"
