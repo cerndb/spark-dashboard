@@ -43,6 +43,27 @@ helm install spark-dashboard ./charts_v2 \
   --set service.victoriametrics.exposeOnLoadBalancer=true
 ```
 
+## Combining options
+
+Each `helm upgrade --install` command applies only the options given with it; anything set by an earlier command goes back to the chart default. The examples in the following sections each show one option on its own. To use several options together, put them in one values file, for example:
+
+```yaml
+# my-values.yaml
+persistence:
+  enabled: false
+service:
+  type: LoadBalancer
+grafana:
+  adminPassword: change-me
+  https:
+    enabled: true
+    secretName: spark-dashboard-grafana-tls
+```
+
+```bash
+helm upgrade --install spark-dashboard ./charts_v2 -f my-values.yaml
+```
+
 ## Grafana admin password
 
 Grafana uses `admin` as the default username. Set `grafana.adminPassword` to configure the admin password:
@@ -53,6 +74,12 @@ helm upgrade --install spark-dashboard ./charts_v2 \
 ```
 
 When set, the chart creates a Kubernetes Secret and configures Grafana to read the password from the mounted secret file.
+
+The password is applied when the pod starts. After changing `grafana.adminPassword` on an existing release, restart the pod:
+
+```bash
+kubectl rollout restart deployment/spark-dashboard-v2
+```
 
 ## Grafana HTTPS
 
@@ -65,6 +92,8 @@ openssl req -x509 -newkey rsa:4096 -nodes -days 365 \
   -subj "/CN=dashboard.example.com" \
   -addext "subjectAltName=DNS:dashboard.example.com"
 ```
+
+The certificate is valid only for the names listed in `subjectAltName`. Use a DNS name that points to the external IP of the service, or add `IP:<external-ip>` to `subjectAltName`. Browsers warn about a self-signed certificate until you trust it.
 
 Then create a Kubernetes TLS secret and enable the chart option:
 
@@ -97,6 +126,8 @@ helm upgrade --install spark-dashboard ./charts_v2 \
   --set grafana.https.secretName=spark-dashboard-grafana-tls \
   --set grafana.https.rootUrl=https://dashboard.example.com:3000/
 ```
+
+HTTPS applies to the Grafana web interface only. Spark still sends metrics to port `2003` as plain Graphite, and VictoriaMetrics on port `8428` uses plain HTTP.
 
 ## Upgrade
 
@@ -160,6 +191,8 @@ For Grafana:
 http://<external-ip>:3000
 ```
 
+If HTTPS is enabled, use `https://<external-ip>:3000` instead.
+
 For browser access to Grafana during testing, use port-forward:
 
 ```bash
@@ -171,6 +204,8 @@ Then open:
 ```text
 http://localhost:3000
 ```
+
+If HTTPS is enabled, use `https://localhost:3000` instead.
 
 If Spark runs on the same machine as the port-forward, use:
 

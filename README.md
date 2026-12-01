@@ -198,7 +198,11 @@ Grafana will be available at:
 https://localhost:3000
 ```
 
+The certificate is valid only for the names listed in `subjectAltName`. To open Grafana from another machine, replace `localhost` with the server's host name in both `-subj` and `subjectAltName`. Browsers warn about a self-signed certificate until you trust it.
+
 By default, the container expects `tls.crt` and `tls.key` in `/etc/grafana/certs`. You can override the paths with `GRAFANA_CERT_FILE` and `GRAFANA_CERT_KEY`, and set `GRAFANA_ROOT_URL` when Grafana is served through a DNS name.
+
+HTTPS applies to the Grafana web interface only. Spark still sends metrics to port `2003` as plain Graphite, and VictoriaMetrics on port `8428` uses plain HTTP.
 
 ---
 
@@ -288,14 +292,26 @@ Grafana will be available at:
 http://<external-ip>:3000
 ```
 
-To set the Grafana admin password:
+### Grafana admin password and HTTPS with Helm
 
-```bash
-helm upgrade --install spark-dashboard ./charts_v2 \
-  --set grafana.adminPassword='change-me'
+Each `helm upgrade --install` command applies only the options given with it; anything set by an earlier command goes back to the chart default. Put all the options you need in one values file, for example:
+
+```yaml
+# my-values.yaml
+persistence:
+  enabled: false
+service:
+  type: LoadBalancer
+grafana:
+  adminPassword: change-me
+  https:
+    enabled: true
+    secretName: spark-dashboard-grafana-tls
 ```
 
-To use HTTPS for Grafana, first create a certificate. For testing, `openssl` can be used to generate a self-signed certificate:
+`grafana.adminPassword` sets the password of the Grafana `admin` user. The `grafana.https` options enable HTTPS and need a certificate stored in a Kubernetes TLS secret.
+
+For testing, `openssl` can be used to generate a self-signed certificate:
 
 ```bash
 openssl req -x509 -newkey rsa:4096 -nodes -days 365 \
@@ -305,17 +321,16 @@ openssl req -x509 -newkey rsa:4096 -nodes -days 365 \
   -addext "subjectAltName=DNS:dashboard.example.com"
 ```
 
-Then create a Kubernetes TLS secret and enable the chart option:
+The certificate is valid only for the names listed in `subjectAltName`. Use a DNS name that points to the external IP of the service, or add `IP:<external-ip>` to `subjectAltName`. Browsers warn about a self-signed certificate until you trust it.
+
+Create the Kubernetes TLS secret, then install or upgrade the chart with the values file:
 
 ```bash
 kubectl create secret tls spark-dashboard-grafana-tls \
   --cert=./tls.crt \
   --key=./tls.key
 
-helm upgrade --install spark-dashboard ./charts_v2 \
-  --set persistence.enabled=false \
-  --set grafana.https.enabled=true \
-  --set grafana.https.secretName=spark-dashboard-grafana-tls
+helm upgrade --install spark-dashboard ./charts_v2 -f my-values.yaml
 ```
 
 Grafana will then be available at:
@@ -323,6 +338,10 @@ Grafana will then be available at:
 ```text
 https://<external-ip>:3000
 ```
+
+HTTPS applies to the Grafana web interface only. Spark still sends metrics to port `2003` as plain Graphite, and VictoriaMetrics on port `8428` uses plain HTTP.
+
+### Port-forwarding
 
 For testing, you can also use port-forwarding:
 
@@ -335,6 +354,8 @@ Then open:
 ```text
 http://localhost:3000
 ```
+
+If HTTPS is enabled, use `https://localhost:3000` instead.
 
 If Spark runs on the same machine as the port-forward, use `localhost:2003` as the Telegraf/Graphite sink endpoint.
 
