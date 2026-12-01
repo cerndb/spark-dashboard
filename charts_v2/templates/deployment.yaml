@@ -32,6 +32,21 @@ spec:
             - name: vm
               containerPort: {{ .Values.service.victoriametrics.targetPort }}
               protocol: TCP
+          {{- if .Values.grafana.https.enabled }}
+          # The image entrypoint enables HTTPS in Grafana and probes it over
+          # HTTPS at startup based on these variables.
+          env:
+            - name: GRAFANA_HTTPS_ENABLED
+              value: "true"
+            - name: GRAFANA_CERT_FILE
+              value: {{ printf "%s/%s" .Values.grafana.https.mountPath .Values.grafana.https.certFile | quote }}
+            - name: GRAFANA_CERT_KEY
+              value: {{ printf "%s/%s" .Values.grafana.https.mountPath .Values.grafana.https.certKey | quote }}
+            {{- with .Values.grafana.https.rootUrl }}
+            - name: GRAFANA_ROOT_URL
+              value: {{ . | quote }}
+            {{- end }}
+          {{- end }}
           volumeMounts:
             - name: dashboards
               mountPath: /var/lib/grafana/dashboards

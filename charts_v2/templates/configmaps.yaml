@@ -23,15 +23,6 @@ data:
     [security]
     admin_password = $__file{/etc/grafana/admin-password/admin-password}
     {{- end }}
-    {{- if .Values.grafana.https.enabled }}
-    [server]
-    protocol = https
-    cert_file = {{ .Values.grafana.https.mountPath }}/{{ .Values.grafana.https.certFile }}
-    cert_key = {{ .Values.grafana.https.mountPath }}/{{ .Values.grafana.https.certKey }}
-    {{- with .Values.grafana.https.rootUrl }}
-    root_url = {{ . }}
-    {{- end }}
-    {{- end }}
   spark.yaml: |
     apiVersion: 1
 
