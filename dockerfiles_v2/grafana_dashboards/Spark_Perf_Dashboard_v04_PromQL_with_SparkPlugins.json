@@ -127,7 +127,8 @@
             {
               "alias": "Container CPU - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_CgroupMetrics_CPUTimeNanosec_value{applicationid=\"$ApplicationId\"}[$AggrInterval]) / 1000000000",
@@ -270,7 +271,8 @@
             {
               "alias": "Network bytes in - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_CgroupMetrics_NetworkBytesIn_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -416,7 +418,8 @@
             {
               "alias": "network bytes out - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_CgroupMetrics_NetworkBytesOut_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -562,7 +565,8 @@
             {
               "alias": "Container memory RSS - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_CgroupMetrics_MemoryRss_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -708,7 +712,8 @@
             {
               "alias": "Memory swap - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_CgroupMetrics_MemorySwap_value{applicationid=\"$ApplicationId\"}[$AggrInterval]) ",
@@ -854,7 +859,8 @@
             {
               "alias": "Memory page cache - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_CgroupMetrics_MemoryCache_value{applicationid=\"$ApplicationId\"}[$AggrInterval]) ",
@@ -1014,7 +1020,8 @@
             {
               "alias": "bytes read - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_CloudFSMetrics_bytesRead_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -1160,7 +1167,8 @@
             {
               "alias": "bytes written- Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_CloudFSMetrics_bytesWritten_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -1306,7 +1314,8 @@
             {
               "alias": "read ops - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_CloudFSMetrics_readOps_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -1452,7 +1461,8 @@
             {
               "alias": "write ops - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_CloudFSMetrics_writeOps_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -1612,7 +1622,8 @@
             {
               "alias": "HDFS bytes read - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_HDFSMetrics_bytesRead_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -1758,7 +1769,8 @@
             {
               "alias": "HDFS bytes written- Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_HDFSMetrics_bytesWritten_value{applicationid=\"$ApplicationId\"}[$AggrInterval]) ",
@@ -1904,7 +1916,8 @@
             {
               "alias": "HDFS read ops - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_HDFSMetrics_readOps_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -2050,7 +2063,8 @@
             {
               "alias": "HDFS large read ops - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_HDFSMetrics_largeReadOps_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -2196,7 +2210,8 @@
             {
               "alias": "HDFS bytes read - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_HDFSMetrics_bytesReadLocalHost_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -2342,7 +2357,8 @@
             {
               "alias": "hdfs bytes read - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_HDFSMetrics_bytesReadDistanceOfOneOrTwo_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -2488,7 +2504,8 @@
             {
               "alias": "hdfs bytes read - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_HDFSMetrics_bytesReadDistanceOfThreeOrFour_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -2634,7 +2651,8 @@
             {
               "alias": "HDFS bytes read - Executor $tag_process",
               "datasource": {
-                "uid": "influx-graphite"
+                "type": "victoriametrics-metrics-datasource",
+                "uid": "P4169E866C3094E38"
               },
               "editorMode": "code",
               "expr": "rate(ch_cern_HDFSMetrics_bytesReadDistanceOfFiveOrLarger_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -2772,8 +2790,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(runTime_count_value{applicationid=\"$ApplicationId\"}[$__range]) \r\n  - \r\n  min_over_time(runTime_count_value{applicationid=\"$ApplicationId\"}[$__range])\r\n)",
@@ -2888,8 +2906,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(jvmCpuTime_value{applicationid=\"$ApplicationId\", executorid!=\"driver\"}[$__range]) \r\n  - \r\n  min_over_time(jvmCpuTime_value{applicationid=\"$ApplicationId\", executorid!=\"driver\"}[$__range])\r\n)",
@@ -3005,8 +3023,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(jvmCpuTime_value{applicationid=\"$ApplicationId\", executorid=\"driver\"}[$__range]) \r\n  - \r\n  min_over_time(jvmCpuTime_value{applicationid=\"$ApplicationId\", executorid=\"driver\"}[$__range])\r\n)",
@@ -3122,8 +3140,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(cpuTime_count_value{applicationid=\"$ApplicationId\"}[$__range]) \r\n  - \r\n  min_over_time(cpuTime_count_value{applicationid=\"$ApplicationId\"}[$__range])\r\n)",
@@ -3177,7 +3195,10 @@
       "type": "stat"
     },
     {
-      "datasource": {},
+      "datasource": {
+        "type": "victoriametrics-metrics-datasource",
+        "uid": "P4169E866C3094E38"
+      },
       "description": "Total time spent in GC operations during task execution for the selected time range. Displays values for all the completed tasks, from the task metrics data source. Note, values from executors that are no more active in the selected time window are not counted.",
       "fieldConfig": {
         "defaults": {
@@ -3234,8 +3255,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(jvmGCTime_count_value{applicationid=\"$ApplicationId\"}[$__range]) \r\n  - \r\n  min_over_time(jvmGCTime_count_value{applicationid=\"$ApplicationId\"}[$__range])\r\n)\r\n",
@@ -3350,8 +3371,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(threadpool_completeTasks_value{applicationid=\"$ApplicationId\"}[$__range]) \r\n  - \r\n  min_over_time(threadpool_completeTasks_value{applicationid=\"$ApplicationId\"}[$__range])\r\n)",
@@ -3464,8 +3485,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "avg(last_over_time(heap_usage_value{applicationid=\"$ApplicationId\"}[$__range]) * 100)",
@@ -3587,8 +3608,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(bytesRead_count_value{applicationid=\"$ApplicationId\"}[$__range]) \r\n  - \r\n  min_over_time(bytesRead_count_value{applicationid=\"$ApplicationId\"}[$__range])\r\n)\r\n",
@@ -3703,8 +3724,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(bytesWritten_count_value{applicationid=\"$ApplicationId\"}[$__range]) \r\n  - \r\n  min_over_time(bytesWritten_count_value{applicationid=\"$ApplicationId\"}[$__range])\r\n)\r\n",
@@ -3819,8 +3840,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(shuffleBytesWritten_count_value{applicationid=\"$ApplicationId\"}[$__range]) \r\n  - \r\n  min_over_time(shuffleBytesWritten_count_value{applicationid=\"$ApplicationId\"}[$__range])\r\n)\r\n",
@@ -3935,8 +3956,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "tasks_failedTasks_count_value{applicationid=\"$ApplicationId\"}",
@@ -3985,7 +4006,10 @@
       "type": "stat"
     },
     {
-      "datasource": {},
+      "datasource": {
+        "type": "victoriametrics-metrics-datasource",
+        "uid": "P4169E866C3094E38"
+      },
       "description": "Number of failed stages from the appStatus \n metrics.\nConditional to a configuration parameter:\nspark.metrics.appStatusSource.enabled=true (default is false)",
       "fieldConfig": {
         "defaults": {
@@ -4042,8 +4066,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "stages_failedStages_count_value{applicationid=\"$ApplicationId\"}",
@@ -4153,8 +4177,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(threadpool_activeTasks_value{applicationid=\"$ApplicationId\"})",
@@ -4260,8 +4284,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(avg_over_time(threadpool_activeTasks_value{applicationid=\"$ApplicationId\"}[$__range]))",
@@ -4367,8 +4391,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "stage_runningStages_value{applicationid=\"$ApplicationId\"}",
@@ -4477,8 +4501,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "jobs_succeededJobs_count_value{applicationid=\"$ApplicationId\"}",
@@ -4592,8 +4616,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(threadpool_completeTasks_value{applicationid=\"$ApplicationId\"}[10d]) \r\n  - \r\n  min_over_time(threadpool_completeTasks_value{applicationid=\"$ApplicationId\"}[10d])\r\n)",
@@ -4702,8 +4726,8 @@
       "targets": [
         {
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum (\r\n  max_over_time(jvmCpuTime_value{applicationid=\"$ApplicationId\", executorid!=\"driver\"}[10d]) \r\n  - \r\n  min_over_time(jvmCpuTime_value{applicationid=\"$ApplicationId\", executorid!=\"driver\"}[10d])\r\n)",
@@ -4860,8 +4884,8 @@
         {
           "alias": "N# active tasks - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "avg_over_time(threadpool_activeTasks_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -5001,8 +5025,8 @@
         {
           "alias": "JVM CPU - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "exemplar": false,
@@ -5161,8 +5185,8 @@
         {
           "alias": "deserializeCpuTime",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(rate(cpuTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval])) / 1000000000",
@@ -5208,8 +5232,8 @@
         {
           "alias": "deserializeTime",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(rate(jvmGCTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval])) / 1000",
@@ -5255,8 +5279,8 @@
         {
           "alias": "cpuTime",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(rate(shuffleWriteTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval])) / 1000000000",
@@ -5302,8 +5326,8 @@
         {
           "alias": "shuffleWriteTime",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(rate(resultSerializationTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval])) / 1000",
@@ -5349,8 +5373,8 @@
         {
           "alias": "resultSerializationTime",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(rate(shuffleFetchWaitTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval])) / 1000",
@@ -5396,8 +5420,8 @@
         {
           "alias": "jvmGCTime",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(rate(deserializeTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval])) / 1000",
@@ -5442,8 +5466,8 @@
         {
           "alias": "runTime",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(rate(runTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval])) / 1000",
@@ -5576,8 +5600,8 @@
         {
           "alias": "run time - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(runTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval]) / 1000",
@@ -5723,8 +5747,8 @@
         {
           "alias": "GCTime - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(jvmGCTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval]) / 1000",
@@ -5870,8 +5894,8 @@
         {
           "alias": "Task CPU - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(cpuTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval]) / 1000000000",
@@ -6023,8 +6047,8 @@
         {
           "alias": "shuffle write time - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(shuffleWriteTime_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval]) / 1000000000\r\n",
@@ -6183,8 +6207,8 @@
         {
           "alias": "JVM heap memory - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "JVMHeapMemory_value{applicationid=\"$ApplicationId\"}",
@@ -6321,8 +6345,8 @@
         {
           "alias": "JVM off heap memory - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "JVMOffHeapMemory_value{applicationid=\"$ApplicationId\"}",
@@ -6459,8 +6483,8 @@
         {
           "alias": "OnHeapUnifiedMemory - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "OnHeapUnifiedMemory_value{applicationid=\"$ApplicationId\"}",
@@ -6597,8 +6621,8 @@
         {
           "alias": "OffHeapUnifiedMemory - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "OffHeapUnifiedMemory_value{applicationid=\"$ApplicationId\"}",
@@ -6735,8 +6759,8 @@
         {
           "alias": "OnHeapExecutionMemory - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "OnHeapExecutionMemory_value{applicationid=\"$ApplicationId\"}",
@@ -6873,8 +6897,8 @@
         {
           "alias": "OnHeapStorageMemory - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "OnHeapStorageMemory_value{applicationid=\"$ApplicationId\"}",
@@ -7011,8 +7035,8 @@
         {
           "alias": "GCTime - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(MinorGCTime_value{applicationid=\"$ApplicationId\"}[$AggrInterval]) / 1000",
@@ -7158,8 +7182,8 @@
         {
           "alias": "GCTime - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(MajorGCTime_value{applicationid=\"$ApplicationId\"}[$AggrInterval]) / 1000",
@@ -7305,8 +7329,8 @@
         {
           "alias": "JMV RSS - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "ProcessTreeJVMRSSMemory_value{applicationid=\"$ApplicationId\"}",
@@ -7443,8 +7467,8 @@
         {
           "alias": "Python RSS - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(ProcessTreePythonRSSMemory_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -7594,8 +7618,8 @@
         {
           "alias": "Total Memory  Used - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "total_used_value{applicationid=\"$ApplicationId\", executorid!=\"driver\"}",
@@ -7741,8 +7765,8 @@
         {
           "alias": "Heap Memory  Used - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "heap_used_value{applicationid=\"$ApplicationId\", executorid!=\"driver\"}",
@@ -7889,8 +7913,8 @@
         {
           "alias": "Total Memory  Used - $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "total_used_value{applicationid=\"$ApplicationId\", executorid=\"driver\"}",
@@ -8041,8 +8065,8 @@
         {
           "alias": "JVM CPU - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(jvmCpuTime_value{applicationid=\"$ApplicationId\", executorid=\"driver\"}[$AggrInterval]) / 1000000000",
@@ -8197,8 +8221,8 @@
         {
           "alias": "hdfs bytes read - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(filesystem_hdfs_read_bytes_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -8343,8 +8367,8 @@
         {
           "alias": "hdfs bytes written - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(filesystem_hdfs_write_bytes_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -8489,8 +8513,8 @@
         {
           "alias": "shuffle Total Bytes Read - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(shuffleTotalBytesRead_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -8635,8 +8659,8 @@
         {
           "alias": "shuffleBytesWritten - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(shuffleBytesWritten_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -8781,8 +8805,8 @@
         {
           "alias": "shuffleRemoteBytesRead",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(rate(shuffleLocalBytesRead_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval]))",
@@ -8834,8 +8858,8 @@
         {
           "alias": "shuffleLocalBytesRead",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "sum(rate(shuffleRemoteBytesRead_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval]))",
@@ -8974,8 +8998,8 @@
         {
           "alias": "diskBytesSpilled - Executor $tag_process",
           "datasource": {
-            "type": "influxdb",
-            "uid": "PAB4C6DB7858A5C06"
+            "type": "victoriametrics-metrics-datasource",
+            "uid": "P4169E866C3094E38"
           },
           "editorMode": "code",
           "expr": "rate(diskBytesSpilled_count_value{applicationid=\"$ApplicationId\"}[$AggrInterval])",
@@ -9059,7 +9083,7 @@
           "query": "label_values(username)",
           "refId": "StandardVariableQuery"
         },
-        "refresh": 1,
+        "refresh": 2,
         "regex": "",
         "type": "query"
       },
@@ -9081,7 +9105,7 @@
           "query": "label_values({username=~\"$UserName\"}, applicationid)",
           "refId": "StandardVariableQuery"
         },
-        "refresh": 1,
+        "refresh": 2,
         "regex": "",
         "sort": 4,
         "type": "query"
