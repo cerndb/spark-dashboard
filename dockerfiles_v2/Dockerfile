@@ -9,9 +9,11 @@ ARG TELEGRAF_VERSION=1.40.0-1
 ARG VM_VERSION=v1.152.0
 ARG GRAFANA_VM_PLUGIN_VERSION=v0.26.1
 
-# Docker/BuildKit normally sets TARGETARCH automatically.
-# Default keeps normal `docker build` working as amd64.
-ARG TARGETARCH=amd64
+# Set automatically by BuildKit from the target platform. It must be declared
+# without a default: a default here would override the automatic value and
+# install amd64 binaries on every platform. Builders that do not set it fall
+# back to the architecture of the base image (see ARCH below).
+ARG TARGETARCH
 
 ENV PLUGIN_PATH=/var/lib/grafana/plugins
 
@@ -27,6 +29,7 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # dependencies (notably systemd).
 #
 RUN set -eux; \
+    ARCH="${TARGETARCH:-$(dpkg --print-architecture)}"; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
         adduser \
@@ -45,7 +48,7 @@ RUN set -eux; \
         --retry 5 \
         --retry-all-errors \
         -o /tmp/grafana.deb \
-        "https://dl.grafana.com/oss/release/grafana_${GRAFANA_VERSION}_${TARGETARCH}.deb"; \
+        "https://dl.grafana.com/oss/release/grafana_${GRAFANA_VERSION}_${ARCH}.deb"; \
     apt-get install -y --no-install-recommends /tmp/grafana.deb; \
     rm -f /tmp/grafana.deb; \
     \
@@ -58,7 +61,7 @@ RUN set -eux; \
         --retry 5 \
         --retry-all-errors \
         -o /tmp/telegraf.deb \
-        "https://repos.influxdata.com/debian/packages/telegraf_${TELEGRAF_VERSION}_${TARGETARCH}.deb"; \
+        "https://repos.influxdata.com/debian/packages/telegraf_${TELEGRAF_VERSION}_${ARCH}.deb"; \
     apt-get install -y --no-install-recommends /tmp/telegraf.deb; \
     rm -f /tmp/telegraf.deb; \
     \
@@ -111,13 +114,9 @@ RUN set -eux; \
     \
     rm -f /tmp/victoriametrics-datasource.tar.gz; \
     \
-    # Keep only the backend binary needed for this architecture.
-    find "${PLUGIN_PATH}/victoriametrics-metrics-datasource" \
-        -type f \
-        -name 'victoriametrics_backend_plugin*' \
-        ! -name "*linux_${TARGETARCH}" \
-        -delete; \
-    \
+    # Do not remove the backend binaries of other platforms: the plugin is
+    # signed and its manifest lists every file, so Grafana refuses to load it
+    # ("modified signature") if any of them is missing.
     chown -R grafana:grafana "${PLUGIN_PATH}"
 
 
@@ -133,6 +132,7 @@ COPY telegraf.conf /etc/telegraf/telegraf.conf
 # ----------------------------------------------------------------------
 
 RUN set -eux; \
+    ARCH="${TARGETARCH:-$(dpkg --print-architecture)}"; \
     curl \
         --fail \
         --show-error \
@@ -141,7 +141,7 @@ RUN set -eux; \
         --retry 5 \
         --retry-all-errors \
         -o /tmp/victoria-metrics.tar.gz \
-        "https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VERSION}/victoria-metrics-linux-${TARGETARCH}-${VM_VERSION}.tar.gz"; \
+        "https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/${VM_VERSION}/victoria-metrics-linux-${ARCH}-${VM_VERSION}.tar.gz"; \
     \
     tar \
         -xzf /tmp/victoria-metrics.tar.gz \
