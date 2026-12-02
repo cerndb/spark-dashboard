@@ -135,6 +135,8 @@ HTTPS applies to the Grafana web interface only. Spark still sends metrics to po
 helm upgrade --install spark-dashboard ./charts_v2
 ```
 
+An upgrade that changes the pod stops the running pod before starting the new one, so the dashboard is unavailable for a short time. Metrics sent by Spark during that time are lost.
+
 ## Uninstall
 
 ```bash

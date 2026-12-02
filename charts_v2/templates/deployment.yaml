@@ -6,6 +6,13 @@ metadata:
     {{- include "spark_dashboard_v2.labels" . | nindent 4 }}
 spec:
   replicas: 1
+  # Stop the old pod before starting the new one. A rolling update would start
+  # a second pod while the first still holds the ReadWriteOnce metrics volume,
+  # and the upgrade could then hang. The explicit null lets an existing release
+  # that still has the default rolling update settings switch to Recreate.
+  strategy:
+    type: Recreate
+    rollingUpdate: null
   selector:
     matchLabels:
       {{- include "spark_dashboard_v2.selectorLabels" . | nindent 6 }}
