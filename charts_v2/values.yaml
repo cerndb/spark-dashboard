@@ -9,6 +9,22 @@ nameOverride: ""
 
 grafana:
   adminPassword: ""
+  # dashboards: file names of the dashboards to install, from the chart's
+  # grafana_dashboards directory. When empty, all of them are installed.
+  # Spark_Perf_Dashboard_v04_PromQL.json is the home page and must be included.
+  dashboards: []
+  # extraConfig: text appended to grafana.ini, for Grafana settings the chart
+  # has no option for, such as single sign-on. Do not put secrets here, use
+  # envFromSecret for them.
+  extraConfig: ""
+  # envFromSecret: name of an existing Secret in the release namespace. Each
+  # key of the Secret becomes an environment variable of the pod. Grafana reads
+  # variables named GF_<SECTION>_<KEY> as settings, so the Secret can hold
+  # values that must stay out of values files, for example
+  # GF_SECURITY_ADMIN_PASSWORD or GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET. The
+  # image also reads VM_ADMIN_AUTH_KEY, which protects the metrics from
+  # deletion through Grafana.
+  envFromSecret: ""
   https:
     enabled: false
     secretName: ""
@@ -19,17 +35,23 @@ grafana:
 
 service:
   type: NodePort
+  # nodePort: set a fixed node port (30000-32767 by default) for a NodePort or
+  # LoadBalancer service. When empty, Kubernetes assigns a random port, which
+  # changes each time the service is recreated.
   grafana:
     port: 3000
     targetPort: 3000
+    nodePort: ""
   graphite:
     port: 2003
     targetPort: 2003
+    nodePort: ""
   victoriametrics:
     enabled: true
     exposeOnLoadBalancer: false
     port: 8428
     targetPort: 8428
+    nodePort: ""
   loadBalancerSourceRanges: []
 
 persistence:

@@ -43,6 +43,19 @@ helm install spark-dashboard ./charts_v2 \
   --set service.victoriametrics.exposeOnLoadBalancer=true
 ```
 
+## Fixed node ports
+
+With a `NodePort` service, Kubernetes assigns random node ports, and they change each time the service is recreated, for example after `helm uninstall` and `helm install`. To keep the same endpoints, set the node ports explicitly:
+
+```bash
+helm upgrade --install spark-dashboard ./charts_v2 \
+  --set persistence.enabled=false \
+  --set service.grafana.nodePort=30300 \
+  --set service.graphite.nodePort=32003
+```
+
+Grafana is then available at `http://<node-address>:30300` and Spark sends metrics to `<node-address>:32003`, where `<node-address>` is the IP or DNS name of any cluster node. The ports must be free and inside the node port range of the cluster, `30000-32767` by default. `service.victoriametrics.nodePort` sets the node port of VictoriaMetrics in the same way.
+
 ## Combining options
 
 Each `helm upgrade --install` command applies only the options given with it; anything set by an earlier command goes back to the chart default. The examples in the following sections each show one option on its own. To use several options together, put them in one values file, for example:
@@ -128,6 +141,58 @@ helm upgrade --install spark-dashboard ./charts_v2 \
 ```
 
 HTTPS applies to the Grafana web interface only. Spark still sends metrics to port `2003` as plain Graphite, and VictoriaMetrics on port `8428` uses plain HTTP.
+
+## Choosing the dashboards
+
+The chart installs all the dashboards in its `grafana_dashboards` directory. To install only some of them, list their file names in `grafana.dashboards`:
+
+```yaml
+grafana:
+  dashboards:
+    - Spark_Perf_Dashboard_v04_PromQL.json
+```
+
+`Spark_Perf_Dashboard_v04_PromQL.json` is the page shown after login and must be in the list.
+
+## Other Grafana settings
+
+For Grafana settings that the chart has no option for, such as single sign-on, use these two values:
+
+- `grafana.extraConfig`: text added to the end of `grafana.ini`.
+- `grafana.envFromSecret`: name of an existing Secret. Each key becomes an environment variable of the pod. Grafana reads variables named `GF_<SECTION>_<KEY>` as settings, so the Secret can hold values that should not be in a values file.
+
+For example, to log in through an OAuth provider, keep the client secret in a Kubernetes Secret:
+
+```bash
+kubectl create secret generic spark-dashboard-grafana \
+  --from-literal=GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET='<client secret>'
+```
+
+and put the other settings in a values file:
+
+```yaml
+grafana:
+  envFromSecret: spark-dashboard-grafana
+  extraConfig: |
+    [auth.generic_oauth]
+    enabled = true
+    name = My SSO
+    client_id = spark-dashboard
+    scopes = openid profile email
+    auth_url = https://sso.example.com/auth
+    token_url = https://sso.example.com/token
+    api_url = https://sso.example.com/userinfo
+```
+
+OAuth logins need HTTPS and `grafana.https.rootUrl`, see [Grafana HTTPS](#grafana-https). The admin password can be set in the same Secret with the key `GF_SECURITY_ADMIN_PASSWORD`, instead of `grafana.adminPassword`.
+
+The same Secret can hold `VM_ADMIN_AUTH_KEY`, which protects the metrics from being deleted by users with read-only access to Grafana. See [Protect the metrics from deletion](../dockerfiles_v2/README.md#protect-the-metrics-from-deletion).
+
+These settings are applied when the pod starts. After changing them on an existing release, restart the pod:
+
+```bash
+kubectl rollout restart deployment/spark-dashboard-v2
+```
 
 ## Upgrade
 

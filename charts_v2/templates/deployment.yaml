@@ -39,6 +39,11 @@ spec:
             - name: vm
               containerPort: {{ .Values.service.victoriametrics.targetPort }}
               protocol: TCP
+          {{- with .Values.grafana.envFromSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ . | quote }}
+          {{- end }}
           {{- if .Values.grafana.https.enabled }}
           # The image entrypoint enables HTTPS in Grafana and probes it over
           # HTTPS at startup based on these variables.

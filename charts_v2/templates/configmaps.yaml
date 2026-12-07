@@ -5,7 +5,17 @@ metadata:
   labels:
     {{- include "spark_dashboard_v2.labels" . | nindent 4 }}
 data:
+{{- if .Values.grafana.dashboards }}
+{{- range .Values.grafana.dashboards }}
+{{- $path := printf "grafana_dashboards/%s" . }}
+{{- if not ($.Files.Get $path) }}
+{{- fail (printf "grafana.dashboards: no dashboard file named %q in the chart" .) }}
+{{- end }}
+{{- ($.Files.Glob $path).AsConfig | nindent 2 }}
+{{- end }}
+{{- else }}
 {{- (.Files.Glob "grafana_dashboards/*").AsConfig | nindent 2 }}
+{{- end }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -22,6 +32,9 @@ data:
     {{- if .Values.grafana.adminPassword }}
     [security]
     admin_password = $__file{/etc/grafana/admin-password/admin-password}
+    {{- end }}
+    {{- with .Values.grafana.extraConfig }}
+    {{- . | trim | nindent 4 }}
     {{- end }}
   spark.yaml: |
     apiVersion: 1

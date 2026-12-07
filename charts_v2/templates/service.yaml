@@ -17,13 +17,22 @@ spec:
       protocol: TCP
       port: {{ .Values.service.grafana.port }}
       targetPort: {{ .Values.service.grafana.targetPort }}
+      {{- if and (ne .Values.service.type "ClusterIP") .Values.service.grafana.nodePort }}
+      nodePort: {{ .Values.service.grafana.nodePort }}
+      {{- end }}
     - name: graphite
       protocol: TCP
       port: {{ .Values.service.graphite.port }}
       targetPort: {{ .Values.service.graphite.targetPort }}
+      {{- if and (ne .Values.service.type "ClusterIP") .Values.service.graphite.nodePort }}
+      nodePort: {{ .Values.service.graphite.nodePort }}
+      {{- end }}
     {{- if and .Values.service.victoriametrics.enabled (or (ne .Values.service.type "LoadBalancer") .Values.service.victoriametrics.exposeOnLoadBalancer) }}
     - name: victoriametrics
       protocol: TCP
       port: {{ .Values.service.victoriametrics.port }}
       targetPort: {{ .Values.service.victoriametrics.targetPort }}
+      {{- if and (ne .Values.service.type "ClusterIP") .Values.service.victoriametrics.nodePort }}
+      nodePort: {{ .Values.service.victoriametrics.nodePort }}
+      {{- end }}
     {{- end }}

@@ -292,6 +292,19 @@ Grafana will be available at:
 http://<external-ip>:3000
 ```
 
+### Fixed node ports
+
+With the default `NodePort` service, Kubernetes assigns random node ports, and they change each time the service is recreated. To keep the same endpoints across reinstalls, set the node ports explicitly:
+
+```bash
+helm upgrade --install spark-dashboard ./charts_v2 \
+  --set persistence.enabled=false \
+  --set service.grafana.nodePort=30300 \
+  --set service.graphite.nodePort=32003
+```
+
+Grafana is then available at `http://<node-address>:30300` and Spark sends metrics to `<node-address>:32003`, where `<node-address>` is the IP or DNS name of any cluster node. The ports must be free and inside the node port range of the cluster, `30000-32767` by default.
+
 ### Grafana admin password and HTTPS with Helm
 
 Each `helm upgrade --install` command applies only the options given with it; anything set by an earlier command goes back to the chart default. Put all the options you need in one values file, for example:
