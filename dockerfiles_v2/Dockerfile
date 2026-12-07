@@ -4,10 +4,10 @@ FROM ubuntu:24.04
 ARG DEBIAN_FRONTEND=noninteractive
 
 # Component versions are build-time parameters, not runtime environment variables.
-ARG GRAFANA_VERSION=13.2.2
-ARG TELEGRAF_VERSION=1.40.0-1
-ARG VM_VERSION=v1.152.0
-ARG GRAFANA_VM_PLUGIN_VERSION=v0.26.1
+ARG GRAFANA_VERSION=13.3.2
+ARG TELEGRAF_VERSION=1.40.4-1
+ARG VM_VERSION=v1.157.0
+ARG GRAFANA_VM_PLUGIN_VERSION=v1.0.3
 
 # Set automatically by BuildKit from the target platform. It must be declared
 # without a default: a default here would override the automatic value and
