@@ -5,12 +5,10 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.14718682.svg)](https://doi.org/10.5281/zenodo.14718682)
 [![Docker Pulls](https://img.shields.io/docker/pulls/lucacanali/spark-dashboard)](https://hub.docker.com/r/lucacanali/spark-dashboard)
 
----
-
-## Key Features
+Spark Dashboard shows the metrics of Apache Spark applications in Grafana while they run: active tasks, CPU, memory, I/O, shuffle and more, for the driver and the executors. It is one container image with ready-made dashboards, which you run on your machine or on Kubernetes.
 
 - **Real-time monitoring**  
-  Visualize Spark and system metrics in Grafana, including CPU, memory, active tasks, and I/O, to quickly spot trends and anomalies.
+  Visualize Spark and system metrics in Grafana to quickly spot trends and anomalies.
 
 - **Easy deployment**  
   Run locally with a container or deploy on Kubernetes with Helm.
@@ -18,128 +16,61 @@
 - **Broad compatibility**  
   Supports Apache Spark 3.x and 4.x across Hadoop, Kubernetes, and Spark Standalone environments.
 
+See it at work: [demo and tutorial video](https://www.youtube.com/watch?v=sLjAyDwpg80), [example graphs](https://github.com/LucaCanali/Miscellaneous/tree/master/Spark_Dashboard#example-graphs).
+
+---
+
+## Two ways to run it
+
+| | Container | Kubernetes |
+|---|---|---|
+| **What it is** | One `docker run` command on your laptop or on a server | A Helm chart that installs the dashboard as a service in a cluster |
+| **Choose it to** | Try the dashboard, or monitor your own Spark jobs. The fastest way to start | Run a dashboard that stays up and is shared by a team |
+| **You need** | Docker or Podman | A Kubernetes cluster, `kubectl` and Helm |
+| **Start it** | `docker run -p 3000:3000 -p 2003:2003 -d lucacanali/spark-dashboard` | `helm install spark-dashboard ./charts_v2` |
+| **Continue with** | [Quick start](#quick-start) | [Install on Kubernetes](#kubernetes-with-the-helm-chart) |
+| **All options** | [Container image README](dockerfiles_v2/README.md) | [Helm chart README](charts_v2/README.md) |
+
+This choice is only about where the dashboard runs. In both cases Spark itself can run anywhere: local mode, YARN, Kubernetes or Spark Standalone.
+
 ---
 
 ## Contents
 
+- [Two ways to run it](#two-ways-to-run-it)
+- [Quick start](#quick-start)
 - [Architecture](#architecture)
-- [Deploying Spark Dashboard v2](#deployment-options)
-  - [Run Spark Dashboard v2 in a container](#run-spark-dashboard-v2-in-a-container)
-  - [Run Spark Dashboard v2 on Kubernetes with Helm](#run-spark-dashboard-v2-on-kubernetes-with-helm)
-  - [Extended Spark Dashboard](#extended-spark-dashboard)
-- [Notes on Spark Connect](#notes-on-spark-connect)
+- [Deployment options](#deployment-options)
+  - [Container, with Docker or Podman](#container-with-docker-or-podman)
+  - [Kubernetes, with the Helm chart](#kubernetes-with-the-helm-chart)
+  - [Securing a shared dashboard](#securing-a-shared-dashboard)
+- [Configure Apache Spark](#configure-apache-spark)
+- [Dashboards](#dashboards)
 - [Examples and getting started](#examples-and-getting-started)
-  - [Start small with Spark local mode](#start-small-with-spark-local-mode)
-  - [Run TPC-DS on a Spark cluster](#run-tpc-ds-on-a-spark-cluster)
+- [Repository layout](#repository-layout)
 - [Legacy implementation (v1)](#legacy-implementation-v1)
+- [Resources](#resources)
 
 ---
 
-## Resources
+## Quick start
 
-- [Watch the Spark Dashboard demo and tutorial](https://www.youtube.com/watch?v=sLjAyDwpg80)
-- [Notes on Spark Dashboard](https://github.com/LucaCanali/Miscellaneous/tree/master/Spark_Dashboard)
-- [Building an Apache Spark Performance Lab](https://db-blog.web.cern.ch/node/195)
-- [Blog post on Spark Dashboard](https://db-blog.web.cern.ch/blog/luca-canali/2019-02-performance-dashboard-apache-spark)
-- [Talk at Data + AI Summit 2021](https://databricks.com/session_na21/monitor-apache-spark-3-on-kubernetes-using-metrics-and-plugins), [slides](http://canali.web.cern.ch/docs/Monitor_Spark3_on_Kubernetes_DataAI2021_LucaCanali.pdf)
-- [sparkMeasure](https://github.com/LucaCanali/sparkMeasure), a tool for troubleshooting Apache Spark workloads
-- [TPCDS_PySpark](https://github.com/LucaCanali/Miscellaneous/tree/master/Performance_Testing/TPCDS_PySpark), a TPC-DS workload generator for Apache Spark
+This is the container way, with Spark on the same machine. You need Docker or Podman, and Apache Spark.
 
-**Main author and contact:** Luca.Canali@cern.ch
-
----
-
-## Architecture
-
-![Spark metrics dashboard architecture](https://raw.githubusercontent.com/LucaCanali/Miscellaneous/master/Spark_Dashboard/images/Spark_MetricsSystem_Grafana_Dashboard_V2.0.png "Spark metrics dashboard architecture")
-
-Spark Dashboard provides an end-to-end monitoring pipeline for Apache Spark using open-source components. It is designed to deliver real-time visibility into Spark cluster health and performance, from metric generation to visualization.
-
-- **Apache Spark metrics**  
-  Apache Spark generates detailed performance metrics through its [metrics system](https://spark.apache.org/docs/latest/monitoring.html#metrics). Both the driver and executors emit metrics such as runtime, CPU usage, garbage collection time, memory consumption, shuffle activity, and I/O statistics in Graphite format.
-
-- **Telegraf**  
-  Telegraf acts as the collection agent. It ingests Spark metrics, enriches them with labels and tags, and forwards them to the storage backend.
-
-- **VictoriaMetrics**  
-  VictoriaMetrics stores the collected metrics efficiently as time-series data, making it well suited for both real-time monitoring and historical analysis.
-
-- **Grafana**  
-  Grafana provides the visualization layer. It queries VictoriaMetrics using PromQL or MetricsQL and displays interactive dashboards for observing trends and identifying bottlenecks.
-
-Together, these components provide a scalable monitoring solution for Apache Spark.
-
----
-
-## Deployment options
-This repository provides two main deployment options for Spark Dashboard v2:
-
-- [Run Spark Dashboard v2 in a container with Docker or Podman](#run-spark-dashboard-v2-in-a-container)
-- [Run Spark Dashboard v2 on a Kubernetes cluster with Helm](#run-spark-dashboard-v2-on-kubernetes-with-helm)
-
----
-## Run Spark Dashboard v2 in a container
-
-Follow these steps to deploy Spark Dashboard v2 with Docker or Podman.
-
-### 1. Start the container
-
-The container image includes VictoriaMetrics for metrics storage and Grafana for visualization.
-
-**Using Docker**
+**1. Start the dashboard**
 
 ```bash
 docker run -p 3000:3000 -p 2003:2003 -d lucacanali/spark-dashboard
 ```
 
-**Using Podman**
+With Podman, use `podman run` with the same arguments.
+
+**2. Start Spark with the options that send its metrics to the dashboard**
 
 ```bash
-podman run -p 3000:3000 -p 2003:2003 -d lucacanali/spark-dashboard
-```
-
-### 2. Configure Apache Spark
-
-To make Spark Dashboard receive metrics from your Spark application, configure Spark to send metrics to Telegraf.
-
-You can do this in one of two ways (use one approach or the other, not both)
-
-#### Option A: Configure `metrics.properties`
-
-Edit the file `metrics.properties` in `$SPARK_CONF_DIR` and add:
-
-```properties
-# Configure Graphite sink for Spark metrics
-*.sink.graphite.host=localhost
-*.sink.graphite.port=2003
-*.sink.graphite.period=10
-*.sink.graphite.unit=seconds
-*.sink.graphite.prefix=lucatest
-
-# Enable JVM metrics collection
-*.source.jvm.class=org.apache.spark.metrics.source.JvmSource
-```
-
-After saving `metrics.properties`, start Spark normally. Spark will load that file at startup and send metrics to Spark Dashboard automatically.
-
-Optionally, enable additional Spark metric sources in `spark-defaults.conf` or your spark-submit launch command:
-
-```bash
---conf spark.metrics.staticSources.enabled=true
---conf spark.metrics.appStatusSource.enabled=true
-```
-
-#### Option B: Configure Spark on the command line
-
-Instead of editing `metrics.properties`, you can pass the configuration directly when starting Spark:
-
-```bash
-# We use Telegraf to collect metrics sent by Spark to the Graphite sink
-TELEGRAF_ENDPOINT=$(hostname)
-
 bin/spark-shell \
   --conf "spark.metrics.conf.*.sink.graphite.class=org.apache.spark.metrics.sink.GraphiteSink" \
-  --conf "spark.metrics.conf.*.sink.graphite.host=${TELEGRAF_ENDPOINT}" \
+  --conf "spark.metrics.conf.*.sink.graphite.host=localhost" \
   --conf "spark.metrics.conf.*.sink.graphite.port=2003" \
   --conf "spark.metrics.conf.*.sink.graphite.period=10" \
   --conf "spark.metrics.conf.*.sink.graphite.unit=seconds" \
@@ -149,324 +80,211 @@ bin/spark-shell \
   --conf "spark.metrics.appStatusSource.enabled=true"
 ```
 
-### 3. Visualize metrics in Grafana
+**3. Open Grafana**
 
-Once the container is running and Spark is configured to export metrics:
+Go to `http://localhost:3000` and log in with user `admin`, password `admin`. The dashboard **Spark_Perf_Dashboard_v04_PromQL** opens after login. Run a query in Spark to see the graphs move.
 
-- Open Grafana at `http://localhost:3000`
-- Default credentials:
-  - **User:** `admin`
-  - **Password:** `admin`
+> No data appears until a Spark application is running and sending metrics. Select your application under **Spark Application Id** at the top of the dashboard.
 
-To set a custom Grafana admin password when running with Docker, pass `GRAFANA_ADMIN_PASSWORD`:
+Next steps:
 
-```bash
-docker run -p 3000:3000 -p 2003:2003 \
-  -e GRAFANA_ADMIN_PASSWORD='change-me' \
-  -d lucacanali/spark-dashboard:v02
-```
-
-`GF_SECURITY_ADMIN_PASSWORD` is also supported for compatibility with Grafana's native environment variable.
-
-The bundled dashboard, **Spark_Perf_Dashboard_v04_promQL**, displays key Spark metrics such as runtime, CPU, I/O, shuffle activity, and task counts, along with detailed time-series graphs.
-
-> Ensure that a Spark application is running and configured to send metrics, otherwise no data will appear in Grafana.
-
-For test workloads, you can use [TPCDS_PySpark](https://github.com/LucaCanali/Miscellaneous/tree/master/Performance_Testing/TPCDS_PySpark).
-
-### Optional: enable HTTPS for Grafana
-
-For testing, `openssl` can be used to generate a self-signed certificate. Mount the certificate and key into the container, then enable HTTPS:
-
-```bash
-mkdir -p certs
-openssl req -x509 -newkey rsa:4096 -nodes -days 365 \
-  -keyout certs/tls.key \
-  -out certs/tls.crt \
-  -subj "/CN=localhost" \
-  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
-
-docker run -p 3000:3000 -p 2003:2003 \
-  -v ./certs:/etc/grafana/certs:ro \
-  -e GRAFANA_HTTPS_ENABLED=true \
-  -d lucacanali/spark-dashboard:v02
-```
-
-Grafana will be available at:
-
-```text
-https://localhost:3000
-```
-
-The certificate is valid only for the names listed in `subjectAltName`. To open Grafana from another machine, replace `localhost` with the server's host name in both `-subj` and `subjectAltName`. Browsers warn about a self-signed certificate until you trust it.
-
-By default, the container expects `tls.crt` and `tls.key` in `/etc/grafana/certs`. You can override the paths with `GRAFANA_CERT_FILE` and `GRAFANA_CERT_KEY`, and set `GRAFANA_ROOT_URL` when Grafana is served through a DNS name.
-
-HTTPS applies to the Grafana web interface only. Spark still sends metrics to port `2003` as plain Graphite, and VictoriaMetrics on port `8428` uses plain HTTP.
+- For a workload to look at, see [Examples and getting started](#examples-and-getting-started).
+- To use the dashboard with a Spark cluster, see [Configure Apache Spark](#configure-apache-spark).
+- Before others use the dashboard, see [Securing a shared dashboard](#securing-a-shared-dashboard).
 
 ---
 
-## Persisting VictoriaMetrics data across restarts
+## Architecture
 
-By default, VictoriaMetrics data is not preserved across container restarts. To keep historical metrics, mount a persistent volume.
+![Spark metrics dashboard architecture](https://raw.githubusercontent.com/LucaCanali/Miscellaneous/master/Spark_Dashboard/images/Spark_MetricsSystem_Grafana_Dashboard_V2.0.png "Spark metrics dashboard architecture")
 
-Example using a local directory:
+Spark Dashboard is a monitoring pipeline built from open-source components:
 
-```bash
-mkdir metrics_data
+- **Apache Spark metrics**  
+  Spark generates detailed performance metrics through its [metrics system](https://spark.apache.org/docs/latest/monitoring.html#metrics). The driver and the executors emit metrics such as runtime, CPU usage, garbage collection time, memory consumption, shuffle activity, and I/O statistics, in Graphite format.
 
-docker run --network=host \
-  -v ./metrics_data:/victoria-metrics-data \
-  -d lucacanali/spark-dashboard:v02
-```
+- **Telegraf**  
+  Telegraf is the collection agent. It receives the Spark metrics on port `2003`, turns the parts of their names into labels, and forwards them to the storage backend.
+
+- **VictoriaMetrics**  
+  VictoriaMetrics stores the metrics as time series, for real-time monitoring and for historical analysis.
+
+- **Grafana**  
+  Grafana is the visualization layer, on port `3000`. It queries VictoriaMetrics with PromQL or MetricsQL and displays the dashboards.
+
+Telegraf, VictoriaMetrics and Grafana run together in one container.
 
 ---
 
-## Run Spark Dashboard v2 on Kubernetes with Helm
+## Deployment options
 
-The `charts_v2/` directory contains the Helm chart for Spark Dashboard v2.
+### Container, with Docker or Podman
 
-If your cluster does not provide a default storage class:
+Use the container to try the dashboard or to monitor your own Spark jobs: it is one command, on your laptop or on a server. [Quick start](#quick-start) shows it.
+
+The image is `lucacanali/spark-dashboard` on [Docker Hub](https://hub.docker.com/r/lucacanali/spark-dashboard). It works for Spark in local mode and for a Spark cluster, as long as the driver and the executors can reach the machine that runs the container.
+
+The [container image README](dockerfiles_v2/README.md) describes the options:
+
+- [Ports and ways to publish them](dockerfiles_v2/README.md#how-to-run)
+- [All settings](dockerfiles_v2/README.md#settings)
+- [Set the Grafana admin password](dockerfiles_v2/README.md#set-the-grafana-admin-password)
+- [Run Grafana with HTTPS](dockerfiles_v2/README.md#run-grafana-with-https)
+- [Protect the metrics from deletion](dockerfiles_v2/README.md#protect-the-metrics-from-deletion)
+- [Keep the metrics across restarts](dockerfiles_v2/README.md#persisting-victoriametrics-data-across-restarts)
+- [Build the image](dockerfiles_v2/README.md#build-the-image)
+
+### Kubernetes, with the Helm chart
+
+Use the Helm chart for a dashboard that stays up and is shared by a team. It installs the same container image as a service in a Kubernetes cluster, with options for persistent storage, HTTPS and single sign-on.
+
+The chart is in [charts_v2](charts_v2). Install it from the root of this repository:
 
 ```bash
-helm install spark-dashboard ./charts_v2 --set persistence.enabled=false
+helm install spark-dashboard ./charts_v2
 ```
 
-If your cluster provides a suitable storage class and you want persistence:
+By default the chart keeps the metrics on a persistent volume. If your cluster has no default storage class, add `--set persistence.enabled=false`.
 
-```bash
-helm install spark-dashboard ./charts_v2 --set persistence.storageClass=<your-storage-class>
-```
-
-Check deployment status:
+Check that the pod is running and see the ports of the service:
 
 ```bash
 kubectl get pods -l app.kubernetes.io/name=spark-dashboard-v2
 kubectl get svc spark-dashboard-v2
 ```
 
-To expose the dashboard externally using a `LoadBalancer` service:
+The [Helm chart README](charts_v2/README.md) describes the rest:
 
-```bash
-helm install spark-dashboard ./charts_v2 \
-  --set persistence.enabled=false \
-  --set service.type=LoadBalancer
-```
+- [Endpoints](charts_v2/README.md#endpoints): the address of Grafana, and of the Graphite endpoint to use in the Spark configuration, from inside and outside the cluster
+- [Exposing the dashboard](charts_v2/README.md#exposing-the-dashboard): fixed node ports, load balancer
+- [Grafana admin password](charts_v2/README.md#grafana-admin-password)
+- [Grafana HTTPS](charts_v2/README.md#grafana-https)
+- [Single sign-on and other Grafana settings](charts_v2/README.md#other-grafana-settings)
+- [Choosing the dashboards](charts_v2/README.md#choosing-the-dashboards)
+- [All chart values](charts_v2/README.md#values)
+- [Troubleshooting](charts_v2/README.md#troubleshooting)
 
-This exposes:
-- Grafana on port `3000`
-- Telegraf on port `2003`
+### Securing a shared dashboard
 
-VictoriaMetrics port `8428` is not exposed on the load balancer by default.
+The defaults are meant for a test on your own machine. Before other people use a dashboard, or before it is reachable on a network you do not control:
 
-To expose VictoriaMetrics as well:
-
-```bash
-helm install spark-dashboard ./charts_v2 \
-  --set persistence.enabled=false \
-  --set service.type=LoadBalancer \
-  --set service.victoriametrics.exposeOnLoadBalancer=true
-```
-
-If Spark runs inside the cluster, use the service DNS name as the Graphite endpoint:
-
-```text
-spark-dashboard-v2:2003
-```
-
-If Spark runs outside the cluster, wait for an external IP:
-
-```bash
-kubectl get svc spark-dashboard-v2 -w
-```
-
-Then use:
-
-```text
-<external-ip>:2003
-```
-
-Grafana will be available at:
-
-```text
-http://<external-ip>:3000
-```
-
-### Fixed node ports
-
-With the default `NodePort` service, Kubernetes assigns random node ports, and they change each time the service is recreated. To keep the same endpoints across reinstalls, set the node ports explicitly:
-
-```bash
-helm upgrade --install spark-dashboard ./charts_v2 \
-  --set persistence.enabled=false \
-  --set service.grafana.nodePort=30300 \
-  --set service.graphite.nodePort=32003
-```
-
-Grafana is then available at `http://<node-address>:30300` and Spark sends metrics to `<node-address>:32003`, where `<node-address>` is the IP or DNS name of any cluster node. The ports must be free and inside the node port range of the cluster, `30000-32767` by default.
-
-### Grafana admin password and HTTPS with Helm
-
-Each `helm upgrade --install` command applies only the options given with it; anything set by an earlier command goes back to the chart default. Put all the options you need in one values file, for example:
-
-```yaml
-# my-values.yaml
-persistence:
-  enabled: false
-service:
-  type: LoadBalancer
-grafana:
-  adminPassword: change-me
-  https:
-    enabled: true
-    secretName: spark-dashboard-grafana-tls
-```
-
-`grafana.adminPassword` sets the password of the Grafana `admin` user. The `grafana.https` options enable HTTPS and need a certificate stored in a Kubernetes TLS secret.
-
-For testing, `openssl` can be used to generate a self-signed certificate:
-
-```bash
-openssl req -x509 -newkey rsa:4096 -nodes -days 365 \
-  -keyout tls.key \
-  -out tls.crt \
-  -subj "/CN=dashboard.example.com" \
-  -addext "subjectAltName=DNS:dashboard.example.com"
-```
-
-The certificate is valid only for the names listed in `subjectAltName`. Use a DNS name that points to the external IP of the service, or add `IP:<external-ip>` to `subjectAltName`. Browsers warn about a self-signed certificate until you trust it.
-
-Create the Kubernetes TLS secret, then install or upgrade the chart with the values file:
-
-```bash
-kubectl create secret tls spark-dashboard-grafana-tls \
-  --cert=./tls.crt \
-  --key=./tls.key
-
-helm upgrade --install spark-dashboard ./charts_v2 -f my-values.yaml
-```
-
-Grafana will then be available at:
-
-```text
-https://<external-ip>:3000
-```
-
-HTTPS applies to the Grafana web interface only. Spark still sends metrics to port `2003` as plain Graphite, and VictoriaMetrics on port `8428` uses plain HTTP.
-
-### Port-forwarding
-
-For testing, you can also use port-forwarding:
-
-```bash
-kubectl port-forward svc/spark-dashboard-v2 3000:3000 2003:2003
-```
-
-Then open:
-
-```text
-http://localhost:3000
-```
-
-If HTTPS is enabled, use `https://localhost:3000` instead.
-
-If Spark runs on the same machine as the port-forward, use `localhost:2003` as the Telegraf/Graphite sink endpoint.
-
-### Helm troubleshooting
-
-If pods remain in `Pending`, check for storage issues:
-
-```bash
-kubectl get pvc
-kubectl describe pod -l app.kubernetes.io/name=spark-dashboard-v2
-kubectl get storageclass
-```
-
-If needed, reinstall without persistence:
-
-```bash
-helm uninstall spark-dashboard
-helm install spark-dashboard ./charts_v2 --set persistence.enabled=false
-```
-
-If the service exists but external access fails, verify the in-cluster path first:
-
-```bash
-kubectl get endpoints spark-dashboard-v2
-kubectl run netcheck --rm -it --image=busybox:1.36 --restart=Never -- sh
-```
-
-From the debug shell:
-
-```sh
-nc -vz spark-dashboard-v2 3000
-nc -vz spark-dashboard-v2 2003
-```
-
-If those checks succeed, the chart is working and the remaining issue is external networking, firewall rules, or service exposure.
-
-If `EXTERNAL-IP` stays pending for a `LoadBalancer` service, your cluster likely does not have load balancer integration configured. In that case, use `NodePort`, deploy a solution such as MetalLB, or use the external exposure mechanism supported by your Kubernetes environment.
+| Do this | Why | How |
+|---|---|---|
+| Change the admin password | The default is `admin` / `admin` | [Container](dockerfiles_v2/README.md#set-the-grafana-admin-password), [chart](charts_v2/README.md#grafana-admin-password) |
+| Serve Grafana with HTTPS | Passwords and sessions are otherwise sent in clear text | [Container](dockerfiles_v2/README.md#run-grafana-with-https), [chart](charts_v2/README.md#grafana-https) |
+| Do not expose VictoriaMetrics, port `8428` | It has no authentication: anyone who reaches it can read and delete all metrics | [Container](dockerfiles_v2/README.md#how-to-run), [chart](charts_v2/README.md#victoriametrics-port) |
+| Protect the metrics from deletion | Grafana users with read-only access can otherwise delete them | [Container](dockerfiles_v2/README.md#protect-the-metrics-from-deletion), [chart](charts_v2/README.md#other-grafana-settings) |
+| Restrict who can reach the Graphite port, `2003` | It has no authentication: anyone who reaches it can write metrics | Firewall rules, or [`service.loadBalancerSourceRanges`](charts_v2/README.md#load-balancer) with the chart |
+| Keep secrets out of files you commit | Values files and scripts end up in repositories | [Container](dockerfiles_v2/README.md#set-the-grafana-admin-password), [chart](charts_v2/README.md#combining-options) |
 
 ---
 
-## Extended Spark Dashboard
+## Configure Apache Spark
 
-The Extended Spark Dashboard adds OS- and storage-level observability on top of standard Spark metrics. It uses [Spark Plugins](https://github.com/cerndb/SparkPlugins) to collect additional metrics and stores them in the same VictoriaMetrics backend.
+Spark sends its metrics to the dashboard through its Graphite sink. [Quick start](#quick-start) sets the sink on the command line, for Spark and the dashboard on one machine. This section explains the options, and how to set them for other deployments.
 
-### Additional dashboard features
+### The Graphite endpoint
 
-The extended dashboard adds three groups of graphs:
+The sink needs the host and port where the dashboard receives metrics. The Spark driver and the executors must all be able to reach it.
 
-- **CGroup metrics**  
-  Useful for Spark running on Kubernetes.
+| The dashboard runs | Graphite host and port |
+|---|---|
+| In a container on the same machine as Spark in local mode | `localhost`, `2003` |
+| In a container on another machine, or with a Spark cluster | The host name of the machine that runs the container, `2003` |
+| On Kubernetes | See [Endpoints](charts_v2/README.md#endpoints) in the chart README |
 
-- **Cloud storage metrics**  
-  Covers storage backends such as S3A, GCS, WASB, and similar systems.
+### The options
 
-- **Advanced HDFS statistics**  
-  Provides deeper visibility into HDFS activity and performance.
+| Option, after `spark.metrics.conf.*.` | Meaning |
+|---|---|
+| `sink.graphite.class` | Enables the Graphite sink |
+| `sink.graphite.host`, `sink.graphite.port` | The Graphite endpoint |
+| `sink.graphite.period`, `sink.graphite.unit` | How often Spark sends the metrics: every 10 seconds in the examples |
+| `sink.graphite.prefix` | A name for your metrics. The dashboard lists it under **User**, so use your user name or the name of a test |
+| `source.jvm.class` | Adds the metrics of the JVM, such as memory and garbage collection |
 
-### Configuration
+`spark.metrics.staticSources.enabled` and `spark.metrics.appStatusSource.enabled` are ordinary Spark options. They are optional and add further metric sources.
 
-Add the following to your Spark configuration:
+### Set the options in `metrics.properties`
 
-```bash
---conf spark.jars.packages=ch.cern.sparkmeasure:spark-plugins_2.13:0.4
---conf spark.plugins=ch.cern.HDFSMetrics,ch.cern.CgroupMetrics,ch.cern.CloudFSMetrics
+Instead of the command line, you can set the options once in the file `metrics.properties` in `$SPARK_CONF_DIR`. Use one way or the other, not both.
+
+```properties
+# Configure Graphite sink for Spark metrics
+*.sink.graphite.class=org.apache.spark.metrics.sink.GraphiteSink
+*.sink.graphite.host=localhost
+*.sink.graphite.port=2003
+*.sink.graphite.period=10
+*.sink.graphite.unit=seconds
+*.sink.graphite.prefix=mytest
+
+# Enable JVM metrics collection
+*.source.jvm.class=org.apache.spark.metrics.source.JvmSource
 ```
 
-### Using the extended dashboard
+Spark loads the file at startup. The two optional sources go in `spark-defaults.conf` or on the command line:
 
-In Grafana, select:
+```bash
+--conf spark.metrics.staticSources.enabled=true
+--conf spark.metrics.appStatusSource.enabled=true
+```
 
-- `Spark_Perf_Dashboard_v04_PromQL_with_SparkPlugins`
-
-This dashboard includes additional graphs for OS and storage metrics.
-
----
-
-## Notes on Spark Connect
+### Notes on Spark Connect
 
 [Spark Connect](https://spark.apache.org/docs/latest/spark-connect-overview.html) allows a lightweight Spark client to connect remotely to a Spark cluster.
 
-When using Spark Connect, **Spark Dashboard must run on the Spark Connect server**, not on the client.
+With Spark Connect, **configure the metrics on the Spark Connect server**, not on the client: the server runs the Spark driver, which sends the metrics.
 
-1. Start the Spark Dashboard container.
-2. Edit the `metrics.properties` file in the Spark Connect `conf` directory as described above.
+1. Start the dashboard.
+2. Edit `metrics.properties` in the `conf` directory of the Spark Connect server, as described above.
 3. Start Spark Connect:
 
 ```bash
 sbin/start-connect-server.sh
 ```
 
-Metrics from Spark Connect will then be sent to Spark Dashboard and visualized in Grafana.
+---
+
+## Dashboards
+
+The image and the chart install two dashboards:
+
+| Dashboard | Shows |
+|---|---|
+| `Spark_Perf_Dashboard_v04_PromQL` | Runtime, CPU, I/O, shuffle, task counts and memory of a Spark application, as summary values and time series. It opens after login |
+| `Spark_Perf_Dashboard_v04_PromQL_with_SparkPlugins` | The same, plus the metrics of the Spark plugins described below |
+
+### Extended Spark Dashboard
+
+The extended dashboard adds OS- and storage-level metrics, collected by [Spark Plugins](https://github.com/cerndb/SparkPlugins) and stored in the same VictoriaMetrics backend. It adds three groups of graphs:
+
+- **CGroup metrics**, useful for Spark running on Kubernetes
+- **Cloud storage metrics**, for storage backends such as S3A, GCS, WASB, and similar systems
+- **Advanced HDFS statistics**, for deeper visibility into HDFS activity and performance
+
+To collect these metrics, add the plugins to your Spark configuration:
+
+```bash
+--conf spark.jars.packages=ch.cern.sparkmeasure:spark-plugins_2.13:0.4
+--conf spark.plugins=ch.cern.HDFSMetrics,ch.cern.CgroupMetrics,ch.cern.CloudFSMetrics
+```
+
+Then select `Spark_Perf_Dashboard_v04_PromQL_with_SparkPlugins` in Grafana.
+
+### Custom dashboards
+
+The bundled dashboards show only a subset of the available metrics. For the full list, see the [Spark metrics documentation](https://github.com/apache/spark/blob/master/docs/monitoring.md#metrics).
+
+To add a dashboard of your own, export it from Grafana as JSON and add the file to the image or to the chart:
+
+- Image: put the file in `dockerfiles_v2/grafana_dashboards` and [build the image](dockerfiles_v2/README.md#build-the-image).
+- Chart: put the file in `charts_v2/grafana_dashboards` and upgrade the release, see [Choosing the dashboards](charts_v2/README.md#choosing-the-dashboards). This does not need a new image.
+
+Changes made to a dashboard in the Grafana web interface are lost when the container or pod restarts.
 
 ---
 
 ## Examples and getting started
-
-See example graphs here:
-- [Spark Dashboard example graphs](https://github.com/LucaCanali/Miscellaneous/tree/master/Spark_Dashboard#example-graphs)
 
 ### Start small with Spark local mode
 
@@ -501,7 +319,7 @@ spark-submit --master local[*] \
   --conf "spark.metrics.conf.*.sink.graphite.port=2003" \
   --conf "spark.metrics.conf.*.sink.graphite.period=10" \
   --conf "spark.metrics.conf.*.sink.graphite.unit=seconds" \
-  --conf "spark.metrics.conf.*.sink.graphite.prefix=lucatest" \
+  --conf "spark.metrics.conf.*.sink.graphite.prefix=mytest" \
   --conf "spark.metrics.conf.*.source.jvm.class=org.apache.spark.metrics.source.JvmSource" \
   --conf "spark.metrics.staticSources.enabled=true" \
   --conf "spark.metrics.appStatusSource.enabled=true" \
@@ -519,6 +337,8 @@ Then:
 > The dashboard is more informative when Spark runs on cluster resources rather than only in local mode.
 
 ### Run TPC-DS on a Spark cluster
+
+These commands show the workload only. To send its metrics to the dashboard, add the Graphite sink options to them, or set them in `metrics.properties`, as described in [Configure Apache Spark](#configure-apache-spark).
 
 Example on a YARN cluster:
 
@@ -542,9 +362,9 @@ Example on Kubernetes with S3 storage and Spark plugins:
 ```bash
 TPCDS_PYSPARK=$(which tpcds_pyspark_run.py)
 
-spark-submit --master k8s://https://xxx.xxx.xxx.xxx:6443 \
+spark-submit --master k8s://https://<kubernetes-api-server>:6443 \
   --conf spark.kubernetes.container.image=apache/spark \
-  --conf spark.kubernetes.namespace=xxx \
+  --conf spark.kubernetes.namespace=<namespace> \
   --conf spark.eventLog.enabled=false \
   --conf spark.task.maxDirectResultSize=2000000000 \
   --conf spark.shuffle.service.enabled=false \
@@ -558,97 +378,47 @@ spark-submit --master k8s://https://xxx.xxx.xxx.xxx:6443 \
   --conf spark.executor.instances=4 \
   --conf spark.hadoop.fs.s3a.secret.key=$SECRET_KEY \
   --conf spark.hadoop.fs.s3a.access.key=$ACCESS_KEY \
-  --conf spark.hadoop.fs.s3a.endpoint="https://s3.cern.ch" \
-  --conf spark.hadoop.fs.s3a.impl="org.apache.hadoop.fs.s3AFileSystem" \
+  --conf spark.hadoop.fs.s3a.endpoint="https://<s3-endpoint>" \
+  --conf spark.hadoop.fs.s3a.impl="org.apache.hadoop.fs.s3a.S3AFileSystem" \
   --conf spark.executor.metrics.fileSystemSchemes="file,hdfs,s3a" \
   --conf spark.hadoop.fs.s3a.fast.upload=true \
   --conf spark.hadoop.fs.s3a.path.style.access=true \
   --conf spark.hadoop.fs.s3a.list.version=1 \
-  $TPCDS_PYSPARK -d s3a://luca/tpcds_100
+  $TPCDS_PYSPARK -d s3a://<bucket>/tpcds_100
 ```
+
+`$SECRET_KEY` and `$ACCESS_KEY` are environment variables with your S3 credentials. Set them in your shell, not in a script that you share or commit.
+
+---
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| [dockerfiles_v2](dockerfiles_v2) | Container image of Spark Dashboard v2: Dockerfile, entrypoint, configuration of Telegraf and Grafana, dashboards |
+| [charts_v2](charts_v2) | Helm chart that deploys the v2 image on Kubernetes |
+| [legacy](legacy) | Spark Dashboard v1, based on InfluxDB: container image and Helm chart |
+
+The repository contains no settings of a specific site. Keep the values file of your own deployment, with host names and login configuration, outside the repository, and its passwords and keys in Kubernetes Secrets.
 
 ---
 
 ## Legacy implementation (v1)
 
-Spark Dashboard v1 is the original implementation and uses InfluxDB as the time-series backend.
+Spark Dashboard v1 is the original implementation. It uses InfluxDB as the time-series backend, in place of Telegraf and VictoriaMetrics. It is kept for existing deployments; use v2 for new ones.
 
-Architecture reference:
-- [spark-dashboard v1 architecture](https://raw.githubusercontent.com/LucaCanali/Miscellaneous/master/Spark_Dashboard/images/Spark_metrics_dashboard_arch.PNG)
+The [legacy README](legacy/README.md) shows how to run v1 in a container and on Kubernetes, and how to add graph annotations, a feature available only in v1.
 
-Legacy assets are stored under:
-- `legacy/dockerfiles_v1/`
-- `legacy/charts_v1/`
+---
 
-See also:
-- [legacy/README.md](legacy/README.md)
+## Resources
 
-### Run Spark Dashboard v1 in a container
+- [Demo and tutorial video](https://www.youtube.com/watch?v=sLjAyDwpg80)
+- [Notes on Spark Dashboard](https://github.com/LucaCanali/Miscellaneous/tree/master/Spark_Dashboard), with [example graphs](https://github.com/LucaCanali/Miscellaneous/tree/master/Spark_Dashboard#example-graphs)
+- [Building an Apache Spark Performance Lab](https://db-blog.web.cern.ch/building-an-apache-spark-performance-lab-tools-and-techniques-for-spark-optimization/)
+- [Blog post on Spark Dashboard](https://db-blog.web.cern.ch/2019-02-performance-dashboard-apache-spark/)
+- [Talk at Data + AI Summit 2021](https://databricks.com/session_na21/monitor-apache-spark-3-on-kubernetes-using-metrics-and-plugins), [slides](http://canali.web.cern.ch/docs/Monitor_Spark3_on_Kubernetes_DataAI2021_LucaCanali.pdf)
+- [sparkMeasure](https://github.com/LucaCanali/sparkMeasure), a tool for troubleshooting Apache Spark workloads
+- [TPCDS_PySpark](https://github.com/LucaCanali/Miscellaneous/tree/master/Performance_Testing/TPCDS_PySpark), a TPC-DS workload generator for Apache Spark
 
-```bash
-docker run -p 3000:3000 -p 2003:2003 -d lucacanali/spark-dashboard:v01
-```
-
-- Port `2003` is the Graphite ingestion endpoint
-- Port `3000` is Grafana
-
-More options, including persistence across restarts:
-- [legacy/dockerfiles_v1](legacy/dockerfiles_v1)
-
-### Run Spark Dashboard v1 on Kubernetes with Helm
-
-```bash
-helm install spark-dashboard https://github.com/cerndb/spark-dashboard/raw/master/charts/spark-dashboard-0.3.0.tgz
-```
-
-More details:
-- [legacy/charts_v1](legacy/charts_v1)
-- [legacy/charts_v1/README.md](legacy/charts_v1/README.md)
-
-
-### Graph annotations
-
-Optionally, you can add annotations for query, job, and stage start and end times in the v1 dashboard.
-
-```bash
-INFLUXDB_HTTP_ENDPOINT="http://$(hostname):8086"
-
-<spark-submit config>
---packages ch.cern.sparkmeasure:spark-measure_2.13:0.27 \
---conf spark.sparkmeasure.influxdbURL=$INFLUXDB_HTTP_ENDPOINT \
---conf spark.extraListeners=ch.cern.sparkmeasure.InfluxDBSink
-```
-
-### Notes
-
-- More details and alternative configurations: [Spark Dashboard notes](https://github.com/LucaCanali/Miscellaneous/tree/master/Spark_Dashboard)
-- The dashboard can be used with Spark on Kubernetes, YARN, Standalone, or local mode
-
-
-### Docker / Podman
-
-- Telegraf uses port `2003` for Graphite ingestion and port `8428` for VictoriaMetrics
-- In v1, InfluxDB uses port `2003` for Graphite ingestion and port `8086` for HTTP access when using `--network=host`
-- Ensure these endpoints are reachable from the Spark driver and executors
-
-### Helm
-
-Find the InfluxDB service IP with:
-
-```bash
-kubectl get service spark-dashboard-influx
-```
-
-Example service DNS name:
-
-```text
-spark-dashboard-influx.default.svc.cluster.local
-```
-
-### Custom dashboards
-
-- The project includes example dashboards, but only a subset of available metrics is visualized by default
-- For the full list of Spark metrics, see the [Spark metrics documentation](https://github.com/apache/spark/blob/master/docs/monitoring.md#metrics)
-- To add new dashboards, place them in the appropriate `grafana_dashboards` folder and rebuild the container image or repackage the Helm chart
-- With Helm, updating the chart is enough to load dashboards through ConfigMaps
-- Automatic persistence of manual Grafana edits is not currently supported
+**Main author and contact:** Luca.Canali@cern.ch

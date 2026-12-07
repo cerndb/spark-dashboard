@@ -10,7 +10,7 @@ influxdb:
   dbName: "graphite"
   service:
 #   type: "LoadBalancer"   
-#   lbSourceRange: "128.141.0.0/16"
+#   lbSourceRange: "192.0.2.0/24"
     type: "NodePort"
     influx:
       port: 8086

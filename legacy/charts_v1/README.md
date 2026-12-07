@@ -4,7 +4,7 @@ This folder contains the legacy v1 Helm chart, moved under `legacy/charts_v1/`.
 
 The Helm chart is installed using [helm](https://helm.sh/docs/intro/quickstart/):
 ```
-helm install spark-dashboard https://github.com/cerndb/spark-dashboard/raw/master/charts/spark-dashboard-0.3.0.tgz
+helm install spark-dashboard https://github.com/cerndb/spark-dashboard/raw/master/legacy/charts_v1/spark-dashboard-0.3.0.tgz
 ```  
 
 Other installation options:
@@ -31,7 +31,7 @@ helm upgrade --install spark-dashboard spark-dashboard-0.3.0.tgz
 helm uninstall spark-dashboard
 
 # list and display installed components
-help list
+helm list
 kubectl get service spark-dashboard-grafana spark-dashboard-influx
 kubectl get pods |grep spark-dashboard
 kubectl get configmaps |grep spark-dashboard
