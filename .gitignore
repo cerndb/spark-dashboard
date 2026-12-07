@@ -1,0 +1,28 @@
+# Certificates and private keys. The READMEs create them in a certs/ directory.
+certs/
+*.key
+*.csr
+*.p12
+*.pfx
+*.pem
+
+# Environment files with passwords for docker run --env-file
+*.env
+
+# VictoriaMetrics data of local test runs
+metrics_data/
+
+# Files of a specific deployment: values with host names and login settings,
+# and the notes on how the site is run. They are not part of the open-source
+# project. Passwords and other secrets belong in Kubernetes Secrets, not in
+# values files.
+cern/
+my-values.yaml
+*-values.local.yaml
+
+# Packaged charts
+/charts_v2/*.tgz
+
+# Editor settings
+.idea/
+.vscode/

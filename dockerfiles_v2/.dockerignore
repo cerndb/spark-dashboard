@@ -1,0 +1,5 @@
+# Local test data and certificates are not part of the image.
+metrics_data/
+certs/
+*.key
+*.md
