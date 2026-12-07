@@ -67,6 +67,20 @@ docker run -p 3000:3000 -p 2003:2003 \
 
 HTTPS applies to the Grafana web interface only. Spark still sends metrics to port `2003` as plain Graphite, and VictoriaMetrics on port `8428` uses plain HTTP.
 
+## Protect the metrics from deletion
+
+VictoriaMetrics has no authentication, and Grafana forwards requests to it for every user who is allowed to view dashboards. A logged-in user with read-only access to Grafana can therefore still delete metrics by calling the Grafana API directly.
+
+Set `VM_ADMIN_AUTH_KEY` to close this. The VictoriaMetrics endpoints that delete data or change its state then answer only to requests that pass the key in the `authKey` query argument:
+
+```bash
+docker run -p 3000:3000 -p 2003:2003 \
+  -e VM_ADMIN_AUTH_KEY='change-me' \
+  -d lucacanali/spark-dashboard:v02
+```
+
+This covers deleting series, snapshots, forced merges and flushes, and cache resets. Queries are not affected. Writing metrics is not restricted either: Spark needs it on port `2003`, which has no authentication.
+
 ## Persisting VictoriaMetrics Data Across Restarts
 By default, VictoriaMetrics does not retain data between container restarts—each time the container starts, it begins with an empty dataset. 
 To preserve historical metrics, you need to mount a persistent volume for data storage.

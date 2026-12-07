@@ -12,6 +12,7 @@ GRAFANA_PROVISIONING="${GRAFANA_PROVISIONING:-/etc/grafana/provisioning}"
 
 VM_BIN="${VM_BIN:-/victoria-metrics-prod}"
 VM_STORAGE_DATA_PATH="${VM_STORAGE_DATA_PATH:-/victoria-metrics-data}"
+VM_ARGS=()
 
 GRAFANA_PID=""
 TELEGRAF_PID=""
@@ -137,6 +138,42 @@ configure_grafana_admin_password() {
 }
 
 
+configure_victoriametrics_admin_auth_key() {
+    local auth_key="${VM_ADMIN_AUTH_KEY:-}"
+    local key_file="/run/spark-dashboard/vm-admin-auth-key"
+    local flag
+
+    if [[ -z "${auth_key}" ]]; then
+        return
+    fi
+
+    # Grafana forwards requests from any user who may query the data source,
+    # so without a key every such user can delete metrics. With a key, the
+    # endpoints of VictoriaMetrics that delete data or change its state
+    # answer only to requests that pass it as the authKey query argument.
+    install -d -m 0755 "$(dirname "${key_file}")"
+    (
+        umask 077
+        printf '%s' "${auth_key}" > "${key_file}"
+    )
+
+    for flag in \
+        deleteAuthKey \
+        snapshotAuthKey \
+        forceMergeAuthKey \
+        forceFlushAuthKey \
+        search.resetCacheAuthKey \
+        metricNamesStatsResetAuthKey \
+        logNewSeriesAuthKey
+    do
+        VM_ARGS+=("-${flag}=file://${key_file}")
+    done
+
+    # Keep the key out of the environment of Telegraf and Grafana.
+    unset VM_ADMIN_AUTH_KEY
+}
+
+
 wait_for_http() {
     local name="$1"
     local url="$2"
@@ -180,7 +217,8 @@ start_victoriametrics() {
     log "Starting VictoriaMetrics"
 
     "${VM_BIN}" \
-        -storageDataPath="${VM_STORAGE_DATA_PATH}" &
+        -storageDataPath="${VM_STORAGE_DATA_PATH}" \
+        "${VM_ARGS[@]}" &
 
     VM_PID=$!
 
@@ -332,6 +370,7 @@ main() {
     prepare_directories
     configure_grafana_admin_password
     configure_grafana_https
+    configure_victoriametrics_admin_auth_key
 
     # Start storage first so Telegraf and Grafana can immediately connect.
     start_victoriametrics
